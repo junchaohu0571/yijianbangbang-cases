@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="format-detection" content="telephone=no">
+<title>一键帮帮案例集</title>
+<style>
+  :root {
+    --bg: #f8f8f6; --card: #fff; --text: #1a1a1a; --text2: #8e8e8e; --text3: #b0b0b0;
+    --border: #e8e8e4; --primary: #c9a84c; --primary-light: #faf5e8;
+    --radius: 12px; --shadow: 0 2px 12px rgba(0,0,0,0.04);
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    background: var(--bg); color: var(--text); line-height: 1.6;
+    -webkit-font-smoothing: antialiased; padding-bottom: 40px;
+  }
+  .header {
+    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+    padding: 28px 20px 24px; color: #fff; position: sticky; top: 0; z-index: 10;
+  }
+  .header-title { font-size: 22px; font-weight: 700; letter-spacing: 0.5px; margin-bottom: 4px; }
+  .header-sub { font-size: 13px; opacity: 0.6; }
+  .header-stats { display: flex; gap: 28px; margin-top: 14px; }
+  .header-stat { text-align: center; }
+  .header-stat-num { font-size: 26px; font-weight: 700; line-height: 1; }
+  .header-stat-label { font-size: 11px; opacity: 0.5; margin-top: 2px; }
+  .section { padding: 0 16px; margin-top: 20px; }
+  .section-title { font-size: 14px; font-weight: 600; margin-bottom: 10px; padding-left: 2px; }
+  .tag-row { display: flex; gap: 8px; flex-wrap: wrap; padding: 0 16px; margin-bottom: 14px; }
+  .tag-chip {
+    padding: 6px 14px; border-radius: 20px; font-size: 13px;
+    border: 1px solid var(--border); background: var(--card); color: var(--text2);
+    -webkit-tap-highlight-color: transparent; cursor: pointer; user-select: none; transition: all 0.2s;
+  }
+  .tag-chip.active { background: var(--primary); color: #fff; border-color: var(--primary); font-weight: 500; }
+  .case-list { padding: 0 16px; display: flex; flex-direction: column; gap: 10px; }
+  .case-card {
+    background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow);
+    border: 1px solid transparent; transition: border-color 0.2s; overflow: hidden;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .case-card.expanded { border-color: var(--primary); }
+  .case-card.hidden { display: none; }
+  .case-header { padding: 16px 16px 12px; cursor: pointer; user-select: none; }
+  .case-header-top { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+  .case-badge { font-size: 11px; font-weight: 600; padding: 3px 10px; border-radius: 12px; letter-spacing: 0.3px; flex-shrink: 0; }
+  .case-badge.concert { background: #fff0f3; color: #d6336c; }
+  .case-badge.sports { background: #e8f4fd; color: #1a6fb5; }
+  .case-badge.medical { background: #eafaf1; color: #1e7e4a; }
+  .case-badge.edu { background: #f0efff; color: #5b4fcf; }
+  .case-badge.travel { background: #eaf2fb; color: #3578c4; }
+  .case-badge.other { background: #f3f4f6; color: #4b5563; }
+  .case-badge.supplier { background: #eafaf1; color: #1e7e4a; }
+  .case-badge.sales { background: #fef5ee; color: #c04a20; }
+  .case-badge.invest { background: #fce4ec; color: #9c2758; }
+  .case-badge.realestate { background: #eaf2fb; color: #3578c4; }
+  .case-badge.rd { background: #fff8e6; color: #b87a14; }
+  .case-badge.internal { background: #f3f4f6; color: #4b5563; }
+  .case-badge.recruit { background: #f0efff; color: #5b4fcf; }
+  .case-branch { font-size: 12px; color: var(--text3); flex-shrink: 0; }
+  .case-title { font-size: 16px; font-weight: 600; margin-bottom: 4px; line-height: 1.4; }
+  .case-teaser { font-size: 13px; color: #777; line-height: 1.5; margin-bottom: 8px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .case-meta { display: flex; gap: 6px; flex-wrap: wrap; }
+  .case-meta-tag { font-size: 12px; padding: 3px 8px; border-radius: 4px; background: #f5f5f3; color: #666; }
+  .case-meta-tag.highlight { background: var(--primary-light); color: #8b6914; font-weight: 500; }
+  .case-expand-hint { display: flex; align-items: center; justify-content: center; gap: 4px; font-size: 11px; color: var(--text3); padding: 2px 0 12px; transition: opacity 0.2s; }
+  .case-expand-hint svg { transition: transform 0.3s; }
+  .case-card.expanded .case-expand-hint svg { transform: rotate(180deg); }
+  .case-card.expanded .case-expand-hint span { opacity: 0; }
+  .case-detail { max-height: 0; overflow: hidden; transition: max-height 0.35s cubic-bezier(0.2,0,0,1); }
+  .case-card.expanded .case-detail { max-height: 1200px; }
+  .case-detail-inner { padding: 0 16px 16px; border-top: 1px solid var(--border); }
+  .case-detail-block { margin-top: 12px; }
+  .case-detail-label { font-size: 12px; font-weight: 600; color: var(--text2); margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.5px; }
+  .case-detail-text { font-size: 14px; color: #555; line-height: 1.65; }
+  .case-detail-tip { margin-top: 12px; padding: 10px 12px; background: #fafaf7; border-radius: 8px; border-left: 3px solid var(--primary); font-size: 13px; color: #666; line-height: 1.6; }
+  .case-detail-tip strong { color: #8b6914; }
+  .footer { text-align: center; padding: 24px 16px 16px; font-size: 12px; color: var(--text3); line-height: 1.8; }
+  .footer-divider { width: 40px; height: 2px; background: var(--border); margin: 0 auto 12px; border-radius: 1px; }
+  .empty-state { text-align: center; padding: 40px 20px; color: var(--text2); font-size: 14px; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-title">一键帮帮案例集</div>
+  <div class="header-sub">宁波银行 · 综合服务平台 · 案例精选</div>
+  <div class="header-stats">
+    <div class="header-stat"><div class="header-stat-num">18</div><div class="header-stat-label">精选案例</div></div>
+    <div class="header-stat"><div class="header-stat-num">2</div><div class="header-stat-label">大类场景</div></div>
+    <div class="header-stat"><div class="header-stat-num">12</div><div class="header-stat-label">细分类型</div></div>
+  </div>
+</div>
+
+<div class="section" style="margin-bottom:0;"><div class="section-title">按类型筛选</div></div>
+<div class="tag-row" id="tag-row">
+  <span class="tag-chip active" data-tag="all">全部</span>
+  <span class="tag-chip" data-tag="演唱会门票">🎫 演唱会门票</span>
+  <span class="tag-chip" data-tag="体育赛事">🏸 体育赛事</span>
+  <span class="tag-chip" data-tag="医疗">🏥 医疗</span>
+  <span class="tag-chip" data-tag="教育">🎓 教育</span>
+  <span class="tag-chip" data-tag="便捷出行">✈️ 便捷出行</span>
+  <span class="tag-chip" data-tag="对接供应商">🏭 对接供应商</span>
+  <span class="tag-chip" data-tag="扩宽销路">📈 扩宽销路</span>
+  <span class="tag-chip" data-tag="解决研发痛点">🔬 研发痛点</span>
+  <span class="tag-chip" data-tag="招商引资">💼 招商引资</span>
+  <span class="tag-chip" data-tag="不动产租售">🏢 不动产租售</span>
+  <span class="tag-chip" data-tag="行内互助">🤝 行内互助</span>
+  <span class="tag-chip" data-tag="其他">📋 其他</span>
+</div>
+
+<div class="case-list" id="case-list">
+
+<!-- ===== 民生服务 · 演唱会门票 ===== -->
+
+<div class="case-card" data-tags="演唱会门票">
+  <div class="case-header">
+    <div class="case-header-top"><span class="case-badge concert">演唱会门票</span><span class="case-branch">江南支行 · 私银条线</span></div>
+    <div class="case-title">两张内场票，"焊"住1.2亿观望资金</div>
+    <div class="case-teaser">高净值客户1.2亿活期理财处于观望期，一张蔡依林内场票让客户决定深度配置+转介2户私银。</div>
+    <div class="case-meta"><span class="case-meta-tag highlight">💰 1.2亿留存</span><span class="case-meta-tag">👥 转介2户</span><span class="case-meta-tag">⏱️ 隔日交付</span></div>
+  </div>
+  <div class="case-expand-hint"><span>轻触查看详情</span><svg width="12" height="12" viewBox="0 0 12 12"><path d="M3 4.5l3 3 3-3" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  <div class="case-detail"><div class="case-detail-inner">
+    <div class="case-detail-block"><div class="case-detail-label">客户情况</div><div class="case-detail-text">5月新营销引入的高净值客户，在我行沉淀1.2亿活期理财。资金虽已入账，但处于"观望期"，未做深度资产配置，存在被其他银行挖走的风险。</div></div>
+    <div class="case-detail-block"><div class="case-detail-label">需求背景</div><div class="case-detail-text">客户为蔡依林资深粉丝，杭州奥体中心演唱会内场票一票难求——官方渠道秒没、票务平台加价也抢不到。客户托了朋友、咨询了其他银行，都没解决。</div></div>
+    <div class="case-detail-block"><div class="case-detail-label">对接过程</div><div class="case-detail-text">周一中午支行客户经理了解需求后，第一时间在一键帮帮提交申请。总分行协调对接，次日一早即锁定2张内场门票并完成交付。客户对我行响应速度非常满意。</div></div>
+    <div class="case-detail-block"><div class="case-detail-label">业务回报</div><div class="case-detail-text">客户后续有望配置家族信托，同时主动提出转介至少2户私银客户。1.2亿活期理财从"随时可能走"变成"深度绑定"。</div></div>
+    <div class="case-detail-tip"><strong>💡 可复用经验</strong><br>面对高净值客户的个性化诉求，快速响应、调动总分行资源是撬动深度配置的关键。一次贴心的增值服务，不仅能增强客户粘性、降低流失风险，还能带来额外的转介价值。</div>
+  </div></div>
+</div>
+
+<div class="case-card" data-tags="演唱会门票">
+  <div class="case-header">
+    <div class="case-header-top"><span class="case-badge concert">演唱会门票</span><span class="case-branch">余杭新城支行 · 私银条线</span></div>
+    <div class="case-title">凤凰传奇包厢票，开门红客户2000万即将落袋</div>
+    <div class="case-teaser">开门红重点客户是凤凰传奇铁粉，没抢到票。总行提供包厢票方案，预计4月底引入2000万新资金+家族信托。</div>
+    <div class="case-meta"><span class="case-meta-tag highlight">💰 2000万</span><span class="case-meta-tag">🏦 家族信托</span></div>
+  </div>
+  <div class="case-expand-hint"><span>轻触查看详情</span><svg width="12" height="12" viewBox="0 0 12 12"><path d="M3 4.5l3 3 3-3" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  <div class="case-detail"><div class="case-detail-inner">
+    <div class="case-detail-block"><div class="case-detail-label">客户情况</div><div class="case-detail-text">黑龙江商会副会长单位实控人，当前我行资产400万。客户为开门红重点跟进对象，预计四月底前可提升至S3级。</div></div>
+    <div class="case-detail-block"><div class="case-detail-label">需求背景</div><div class="case-detail-text">周四走访了解到客户是凤凰传奇忠实粉丝，但未抢到3月杭州演唱会门票。私银经理联系分行一键帮帮经营部寻求协助。</div></div>
+    <div class="case-detail-block"><div class="case-detail-label">对接过程</div><div class="case-detail-text">分行一键帮帮经营部立即联系总行，提供包厢票方案。虽然私银经理因着急反馈从其他渠道购买内场票，但平台响应速度和资源能力已给客户留下深刻印象。</div></div>
+    <div class="case-detail-block"><div class="case-detail-label">业务回报</div><div class="case-detail-text">预计4月底引入2000万新资金，同步落地家族信托（其中200万期交预计3月底落地）。</div></div>
+    <div class="case-detail-tip"><strong>💡 可复用经验</strong><br>即使最终未通过平台交付，快速响应本身已传递了"我们重视你"的信号。客户记住的是"你愿意帮我"。</div>
+  </div></div>
+</div>
+
+<!-- ===== 民生服务 · 体育赛事 ===== -->
+
+<div class="case-card" data-tags="体育赛事">
+  <div class="case-header">
+    <div class="case-header-top"><span class="case-badge sports">体育赛事</span><span class="case-branch">九堡支行 · 私银条线</span></div>
+    <div class="case-title">一张羽毛球亚锦赛邀请函，5500万业务落地</div>
+    <div class="case-teaser">S3级私银客户没抢到亚锦赛决赛门票，总行以邀请函形式交付。对公存款3000万+AUM2000万+私募500万。</div>
+    <div class="case-meta"><span class="case-meta-tag highlight">💰 5500万</span><span class="case-meta-tag">⭐ S3私银</span></div>
+  </div>
+  <div class="case-expand-hint"><span>轻触查看详情</span><svg width="12" height="12" viewBox="0 0 12 12"><path d="M3 4.5l3 3 3-3" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  <div class="case-detail"><div class="case-detail-inner">
+    <div class="case-detail-block"><div class="case-detail-label">客户情况</div><div class="case-detail-text">禾迈公司实控人，我行当前资产超3000万，S3级私银客户。</div></div>
+    <div class="case-detail-block"><div class="case-detail-label">需求背景</div><div class="case-detail-text">支行行长室走访时了解到客户未抢到宁波羽毛球亚锦赛决赛门票，希望我行协助对接。</div></div>
+    <div class="case-detail-block"><div class="case-detail-label">对接过程</div><div class="case-detail-text">支行第一时间联系帮帮专岗并将需求反馈至总行，总行确认可协助预定并以邀请函形式发送客户。</div></div>
+    <div class="case-detail-block"><div class="case-detail-label">业务回报</div><div class="case-detail-text">对公存款3000万，个人AUM 2000万，配置私募专户500万。合计撬动5500万业务。</div></div>
+    <div class="case-detail-tip"><strong>💡 可复用经验</strong><br>行长室走访是发现需求的黄金窗口。高级别客户的需求往往不在产品层面，而在生活层面——谁能解决"钱买不到的东西"，谁就赢得了信任。</div>
+  </div></div>
+</div>
+
+<!-- ===== 民生服务 · 医疗 ===== -->
+
+<div class="case-card" data-tags="医疗">
+  <div class="case-header">
+    <div class="case-header-top"><span class="case-badge medical">医疗</span><span class="case-branch">海创园支行 · 公司条线</span></div>
+    <div class="case-title">一次陪诊，1亿存款多留了2个月</div>
+    <div class="case-teaser">对公客户实控人之女需上海就医，总分行推荐复旦附属儿科并安排陪诊，客户感动，存款自然留存。</div>
+    <div class="case-meta"><span class="case-meta-tag highlight">💰 1亿留存</span><span class="case-meta-tag">📈 利润+10万</span></div>
+  </div>
+  <div class="case-expand-hint"><span>轻触查看详情</span><svg width="12" height="12" viewBox="0 0 12 12"><path d="M3 4.5l3 3 3-3" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  <div class="case-detail"><div class="case-detail-inner">
+    <div class="case-detail-block"><div class="case-detail-label">客户情况</div><div class="case-detail-text">华芯程科技有限公司，海创园支行存量对公客户，持有通知存款1亿，行外融资款超5亿，挖掘潜力巨大。</div></div>
+    <div class="case-detail-block"><div class="case-detail-label">需求背景</div><div class="case-detail-text">支行走访财务总时了解到企业实控人小女儿有上海就医需求。客户最初指定上海儿童医学中心消化科。</div></div>
+    <div class="case-detail-block"><div class="case-detail-label">对接过程</div><div class="case-detail-text">总分行在了解具体病情后，推荐转至上海复旦附属儿科医院肠消化科——更对口。还额外安排了陪诊人员全程陪同。</div></div>
+    <div class="case-detail-block"><div class="case-detail-label">业务回报</div><div class="case-detail-text">客户深受感动，1亿存款继续留存时间延长2个月，客户经理模拟利润增加10万元。</div></div>
+    <div class="case-detail-tip"><strong>💡 可复用经验</strong><br>不只是"客户要什么给什么"——在医疗这类专业度高的场景中，给出更专业的建议（换更好的医院/科室）本身就是增值服务。陪诊的附加价值远超挂号本身。</div>
+  </div></div>
+</div>
+
+<!-- ===== 民生服务 · 教育 ===== -->
+
+<div class="case-card" data-tags="教育">
+  <div class="case-header">
+    <div class="case-header-top"><span class="case-badge edu">教育</span><span class="case-branch">余杭新城支行 · 公司条线</span></div>
+    <div class="case-title">一个小升初需求，撬动100名代发切换</div>
+    <div class="case-teaser">代发攻坚长期无进展，直到发现客户子女需进头部学校。分行对接学校老师，100名代发+跨境电商同步落地。</div>
+    <div class="case-meta"><span class="case-meta-tag highlight">👥 100名代发</span><span class="case-meta-tag">🏦 跨境电商</span></div>
+  </div>
+  <div class="case-expand-hint"><span>轻触查看详情</span><svg width="12" height="12" viewBox="0 0 12 12"><path d="M3 4.5l3 3 3-3" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  <div class="case-detail"><div class="case-detail-inner">
+    <div class="case-detail-block"><div class="case-detail-label">客户情况</div><div class="case-detail-text">杭州未蓝母婴有限公司，余杭新城支行代发攻坚企业，前期一直无合作切入点。</div></div>
+    <div class="case-detail-block"><div class="case-detail-label">需求背景</div><div class="case-detail-text">客户经理了解到企业投资人的子女教育需求：小孩2026年9月小升初，希望进入某头部学校初中部。</div></div>
+    <div class="case-detail-block"><div class="case-detail-label">对接过程</div><div class="case-detail-text">分行机构部接单后对接了学校老师，老师明确反馈学校重视数学和英语。方向明确后，入学概率大幅提升。</div></div>
+    <div class="case-detail-block"><div class="case-detail-label">业务回报</div><div class="case-detail-text">企业已切换100名员工代发至我行，同步合作了跨境电商、外币账户等业务，后续还会转介同业开户。</div></div>
+    <div class="case-detail-tip"><strong>💡 可复用经验</strong><br>教育是敲开企业家心门的那把钥匙。子女问题是所有高净值客户的"软肋"——解决了这个，后面的业务会自己找来。</div>
+  </div></div>
+</div>
+
+<div class="case-card" data-tags="教育">
+  <div class="case-header">
+    <div class="case-header-top"><span class="case-badge edu">教育</span><span class="case-branch">营业部 · 财富条线</span></div>
+    <div class="case-title">实习内推：4家支行联手匹配5个网易岗位</div>
+    <div class="case-teaser">高客之子港中文毕业需暑期实习，分行联动4家支行+2个平台，匹配网易内推+资深导师一对一指导。</div>
+    <div class="case-meta"><span class="case-meta-tag highlight">🎓 5个内推岗</span><span class="case-meta-tag">🔗 4家支行协作</span></div>
+  </div>
+  <div class="case-expand-hint"><span>轻触查看详情</span><svg width="12" height="12" viewBox="0 0 12 12"><path d="M3 4.5l3 3 3-3" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  <div class="case-detail"><div class="case-detail-inner">
+    <div class="case-detail-block"><div class="case-detail-label">客户情况</div><div class="case-detail-text">营业部高净值客户G总，儿子刚从港中文数据科学专业本科毕业，9月将赴纽大读研。</div></div>
+    <div class="case-detail-block"><div class="case-detail-label">需求背景</div><div class="case-detail-text">暑期想在杭州或上海找专业相关实习，目标阿里、网易等大厂或金融机构。</div></div>
+    <div class="case-detail-block"><div class="case-detail-label">对接过程</div><div class="case-detail-text">分行锚定行内合作密切的目标企业（阿里/网易/大华/海康），定向联络多家支行。城西支行一位网易客户积极配合，提供5个岗位内推。同步联动"美好生活"平台匹配美国留学背景资深导师。</div></div>
+    <div class="case-detail-block"><div class="case-detail-label">业务回报</div><div class="case-detail-text">内推+简历指导+全程跟进，客户体验远超预期。</div></div>
+    <div class="case-detail-tip"><strong>💡 可复用经验</strong><br>不要"发了需求就等着"。主动多想一步——光有内推不够，简历和规划跟不上也难落地。毕业季/暑期实习季是与高客交流子女话题的黄金窗口。</div>
+  </div></div>
+</div>
+
+<!-- ===== 民生服务 · 便捷出行 ===== -->
+
+<div class="case-card" data-tags="便捷出行">
+  <div class="case-header">
+    <div class="case-header-top"><span class="case-badge travel">便捷出行</span><span class="case-branch">余杭新城支行 · 公司条线</span></div>
+    <div class="case-title">机场VIP没赶上？返程补位更暖心</div>
+    <div class="case-teaser">重客高管临时需萧山机场VIP，因时间过紧首次未成。客户经理主动跟进返程提前安排，补位反而获得更深认可。</div>
+    <div class="case-meta"><span class="case-meta-tag">💡 主动补位</span><span class="case-meta-tag">⏰ 时效管理</span></div>
+  </div>
+  <div class="case-expand-hint"><span>轻触查看详情</span><svg width="12" height="12" viewBox="0 0 12 12"><path d="M3 4.5l3 3 3-3" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  <div class="case-detail"><div class="case-detail-inner">
+    <div class="case-detail-block"><div class="case-detail-label">客户情况</div><div class="case-detail-text">浙江易通传媒投资有限公司（浙江省广电集团全资子公司），重点对公客户，已落地存款2亿元。</div></div>
+    <div class="case-detail-block"><div class="case-detail-label">需求背景</div><div class="case-detail-text">企业董事长及2名核心高管计划周二上午出发，急需3份萧山机场国内出发贵宾休息室权益。客户临时发起，时间极紧。</div></div>
+    <div class="case-detail-block"><div class="case-detail-label">对接过程</div><div class="case-detail-text">支行第一时间联系分行申请，但客户已提前出发，首次未能享受。客户经理没有结束服务——主动跟进客户行程，获悉周四返杭，提前一天申请好返程贵宾厅权益。</div></div>
+    <div class="case-detail-block"><div class="case-detail-label">业务回报</div><div class="case-detail-text">客户对客户经理的主动补位非常认可。一次"没赶上"反而变成了"被记住"。</div></div>
+    <div class="case-detail-tip"><strong>💡 可复用经验</strong><br>一要提前告知"时效边界"。二是服务未兑现≠结束——主动追踪后续节点、提前补位，往往比一次顺利的服务更能给客户惊喜感。</div>
+  </div></div>
+</div>
+
+<!-- ===== 民生服务 · 其他 ===== -->
+
+<div class="case-card" data-tags="其他">
+  <div class="case-header">
+    <div class="case-header-top"><span class="case-badge other">其他</span><span class="case-branch">保俶支行 · 公司条线</span></div>
+    <div class="case-title">"一座难求"的如院，总行4天帮忙搞定了</div>
+    <div class="case-teaser">客户慕名杭州热门餐厅"如院"，自约多次、联系餐厅合伙人都不行。总行全力协调4天预订成功。</div>
+    <div class="case-meta"><span class="case-meta-tag">🍽️ 4天预订</span><span class="case-meta-tag">💫 超预期</span></div>
+  </div>
+  <div class="case-expand-hint"><span>轻触查看详情</span><svg width="12" height="12" viewBox="0 0 12 12"><path d="M3 4.5l3 3 3-3" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  <div class="case-detail"><div class="case-detail-inner">
+    <div class="case-detail-block"><div class="case-detail-label">需求背景</div><div class="case-detail-text">企业合伙人对杭州热门餐厅"如院"慕名已久，期望预约5月31日午餐。客户多次尝试未成功，甚至直接联系过餐厅合伙人，答复仍是"不支持预留位置"。</div></div>
+    <div class="case-detail-block"><div class="case-detail-label">对接过程</div><div class="case-detail-text">这是分行第一笔餐厅预约需求，分行第一时间与总行沟通。总行坦言该餐厅非常热门、邀约难度大，但全力协调持续跟进。经过4天等待，周五晚间收到预订成功消息。</div></div>
+    <div class="case-detail-tip"><strong>💡 可复用经验</strong><br>"想不到能做到"的协同支持，比常态化的业务支持更能赢得客户信任。客户随口一提的难事，可能是建立深度信任的突破口。</div>
+  </div></div>
+</div>
+
+<div class="case-card" data-tags="其他">
+  <div class="case-header">
+    <div class="case-header-top"><span class="case-badge other">其他</span><span class="case-branch">钱塘支行 · 财富条线</span></div>
+    <div class="case-title">保护隐私又办了实事：海外婚恋社交对接</div>
+    <div class="case-teaser">高客女儿在加州独自工作，支行用"社交圈拓展"委婉发布，匹配旧金山资源。虽未恋爱，客户750万资金转入。</div>
+    <div class="case-meta"><span class="case-meta-tag highlight">💰 750万</span><span class="case-meta-tag">🔒 隐私保护</span></div>
+  </div>
+  <div class="case-expand-hint"><span>轻触查看详情</span><svg width="12" height="12" viewBox="0 0 12 12"><path d="M3 4.5l3 3 3-3" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  <div class="case-detail"><div class="case-detail-inner">
+    <div class="case-detail-block"><div class="case-detail-label">客户情况</div><div class="case-detail-text">支行高净值客户，女儿独自在美国加州工作。客户流露出对女儿的担忧及婚恋焦虑。</div></div>
+    <div class="case-detail-block"><div class="case-detail-label">需求背景</div><div class="case-detail-text">希望能为女儿结识同圈层、同地域的优秀青年创造机会。但客户对保密性要求很高。</div></div>
+    <div class="case-detail-block"><div class="case-detail-label">对接过程</div><div class="case-detail-text">支行用"寻找在美国加州的华人社交圈，可结伴飞行、交流经验、拓展社交圈"等生活化描述委婉发布，避用"相亲""找对象"。后定期浏览专区发现匹配对象并推荐。</div></div>
+    <div class="case-detail-block"><div class="case-detail-label">业务回报</div><div class="case-detail-text">行外到期资金750万已转入我行。</div></div>
+    <div class="case-detail-tip"><strong>💡 可复用经验</strong><br>高净值客户的家事痛点需轻量切入。如对保密要求高，用"结伴""社交"等中性表述不失体面。任何需求不能"一发了之"——定期浏览平台、主动比对信息方能提高成功率。</div>
+  </div></div>
+</div>
+
+<!-- ===== 对接撮合 · 对接供应商 ===== -->
+
+<div class="case-card" data-tags="对接供应商">
+  <div class="case-header">
+    <div class="case-header-top"><span class="case-badge supplier">对接供应商</span><span class="case-branch">城东支行 · 公司条线</span></div>
+    <div class="case-title">禁售设备半天找到渠道，3000万投资款随即到账</div>
+    <div class="case-teaser">量子计算企业求购国内禁售电子束曝光机，半天内江阴支行对接央企苏美达。3月转入3000万股权投资款。</div>
+    <div class="case-meta"><span class="case-meta-tag highlight">💰 3000万</span><span class="case-meta-tag">⚡ 半天响应</span></div>
+  </div>
+  <div class="case-expand-hint"><span>轻触查看详情</span><svg width="12" height="12" viewBox="0 0 12 12"><path d="M3 4.5l3 3 3-3" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  <div class="case-detail"><div class="case-detail-inner">
+    <div class="case-detail-block"><div class="case-detail-label">客户情况</div><div class="case-detail-text">杭州逻辑比特科技有限公司，城东支行存量企业，自主研发量子计算机、量子云平台等产品。</div></div>
+    <div class="case-detail-block"><div class="case-detail-label">需求背景</div><div class="case-detail-text">企业因研发需要，求购一台1000kv电子束曝光机——该设备主要用于量子芯片制造，在国内已被封禁，无供应商可直接对接。</div></div>
+    <div class="case-detail-block"><div class="case-detail-label">对接过程</div><div class="case-detail-text">发布半天后，江阴高新区支行公司部同事来电：其维护的央企子公司苏美达能找到设备。总分行还在协助拓展更多渠道。</div></div>
+    <div class="case-detail-block"><div class="case-detail-label">业务回报</div><div class="case-detail-text">3月10日转入3000万股权投资款。</div></div>
+    <div class="case-detail-tip"><strong>💡 可复用经验</strong><br>对于"听起来不可能"的需求不要先否定——禁售设备这类高难度需求反而最能体现平台的独特价值。</div>
+  </div></div>
+</div>
+
+<div class="case-card" data-tags="对接供应商">
+  <div class="case-header">
+    <div class="case-header-top"><span class="case-badge supplier">对接供应商</span><span class="case-branch">钱塘新区支行 · 公司条线</span></div>
+    <div class="case-title">刷朋友圈捕捉商机，20分钟兄弟支行接单</div>
+    <div class="case-teaser">客户经理刷到客户在找"小包装外撒料"供应商，发布需求后20分钟兄弟支行承接。朋友圈就是最好的需求雷达。</div>
+    <div class="case-meta"><span class="case-meta-tag">⚡ 20分钟</span><span class="case-meta-tag">📱 朋友圈</span></div>
+  </div>
+  <div class="case-expand-hint"><span>轻触查看详情</span><svg width="12" height="12" viewBox="0 0 12 12"><path d="M3 4.5l3 3 3-3" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  <div class="case-detail"><div class="case-detail-inner">
+    <div class="case-detail-block"><div class="case-detail-label">客户情况</div><div class="case-detail-text">杭州麦爽食品有限公司，专注休闲食品研发生产销售，年销售额1.3亿。旗下主做薯片、麻薯、饼干等零食。</div></div>
+    <div class="case-detail-block"><div class="case-detail-label">需求背景</div><div class="case-detail-text">客户经理刷朋友圈时看到麦爽食品正在寻找"小包装外撒料"的原料供应商。</div></div>
+    <div class="case-detail-block"><div class="case-detail-label">对接过程</div><div class="case-detail-text">分行采用本地推送+悬赏令广泛征集资源，仅20分钟就有兄弟支行成功承接并推进对接。</div></div>
+    <div class="case-detail-tip"><strong>💡 可复用经验</strong><br>朋友圈、微信群就是你的需求雷达。多关注客户发布的招聘、找供应商、求合作信息，主动问一句"需要帮忙牵线吗？"</div>
+  </div></div>
+</div>
+
+<div class="case-card" data-tags="对接供应商">
+  <div class="case-header">
+    <div class="case-header-top"><span class="case-badge supplier">对接供应商</span><span class="case-branch">城西支行 · 零售条线</span></div>
+    <div class="case-title">空调采购对接，100万订单撬动企业开户</div>
+    <div class="case-teaser">新客户园区需更新空调设备，鄞州中心区支行对接奥克斯。订单约100万，支行已顺利完成企业开户。</div>
+    <div class="case-meta"><span class="case-meta-tag">📦 100万</span><span class="case-meta-tag">🏦 已开户</span></div>
+  </div>
+  <div class="case-expand-hint"><span>轻触查看详情</span><svg width="12" height="12" viewBox="0 0 12 12"><path d="M3 4.5l3 3 3-3" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  <div class="case-detail"><div class="case-detail-inner">
+    <div class="case-detail-block"><div class="case-detail-label">客户情况</div><div class="case-detail-text">浙江杭化新材料科技有限公司，城西支行营销中的新客户，注册资本3.4亿元。</div></div>
+    <div class="case-detail-block"><div class="case-detail-label">需求背景</div><div class="case-detail-text">支行零售分管了解到企业有园区空调设备更新需求，希望对接奥克斯空调获得优惠采购价格。</div></div>
+    <div class="case-detail-block"><div class="case-detail-label">对接过程</div><div class="case-detail-text">由鄞州中心区支行对接，订单总额约100万。对接过程中支行已完成企业开户。</div></div>
+    <div class="case-detail-tip"><strong>💡 可复用经验</strong><br>撮合不一定要等到成交才算成功——在对接过程中就已经创造了客户粘性和业务机会。开户就是第一块多米诺骨牌。</div>
+  </div></div>
+</div>
+
+<!-- ===== 对接撮合 · 扩宽销路 (& 解决研发痛点) ===== -->
+
+<div class="case-card" data-tags="扩宽销路,解决研发痛点">
+  <div class="case-header">
+    <div class="case-header-top">
+      <span class="case-badge sales">扩宽销路</span>
+      <span class="case-badge rd" style="margin-left:4px;">解决研发痛点</span>
+      <span class="case-branch" style="margin-left:auto;">城东支行 · 公司条线</span>
+    </div>
+    <div class="case-title">连发4条需求，北京深圳齐接单，预计5000万存款</div>
+    <div class="case-teaser">AI新企业寻求销路+研发对接，客户经理连发4条需求。智谱华章、银河通用已成功对接，预计引入5000万存款。</div>
+    <div class="case-meta"><span class="case-meta-tag highlight">💰 5000万</span><span class="case-meta-tag">🤖 AI企业</span></div>
+  </div>
+  <div class="case-expand-hint"><span>轻触查看详情</span><svg width="12" height="12" viewBox="0 0 12 12"><path d="M3 4.5l3 3 3-3" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  <div class="case-detail"><div class="case-detail-inner">
+    <div class="case-detail-block"><div class="case-detail-label">客户情况</div><div class="case-detail-text">元川微，城东支行营销中的新企业。</div></div>
+    <div class="case-detail-block"><div class="case-detail-label">需求背景</div><div class="case-detail-text">客户经理接连为其发布4条需求——寻找合作方帮助企业拓宽销路、解决研发痛点。</div></div>
+    <div class="case-detail-block"><div class="case-detail-label">对接过程</div><div class="case-detail-text">北京（智谱华章、银河通用）和深圳（乐聚智能、优必选）均有接单。智谱华章、银河通用已成功对接——既是研发合作伙伴，也是潜在客户。乐聚智能已推进合作洽谈。</div></div>
+    <div class="case-detail-block"><div class="case-detail-label">业务回报</div><div class="case-detail-text">企业预计4月下旬开户，届时有望引入5000万存款并上线财资系统。</div></div>
+    <div class="case-detail-tip"><strong>💡 可复用经验</strong><br>新企业是最需要帮帮的群体。同一个客户的多维度需求（销路+研发），每一次匹配成功都是信任的叠加。不要怕"发太多"——分开发、分开匹配，反而命中率更高。</div>
+  </div></div>
+</div>
+
+<div class="case-card" data-tags="扩宽销路">
+  <div class="case-header">
+    <div class="case-header-top"><span class="case-badge sales">扩宽销路</span><span class="case-branch">海创园支行 · 公司条线</span></div>
+    <div class="case-title">光伏机器人销路："波波知了"AI撞库匹配目标客户</div>
+    <div class="case-teaser">上市企业光伏清扫机器人成本降75%需拓销路，"波波知了"AI撞库智能匹配。目标新增存款1000万+代发切换。</div>
+    <div class="case-meta"><span class="case-meta-tag highlight">💰 1000万</span><span class="case-meta-tag">🏭 代发攻坚</span></div>
+  </div>
+  <div class="case-expand-hint"><span>轻触查看详情</span><svg width="12" height="12" viewBox="0 0 12 12"><path d="M3 4.5l3 3 3-3" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  <div class="case-detail"><div class="case-detail-inner">
+    <div class="case-detail-block"><div class="case-detail-label">客户情况</div><div class="case-detail-text">杭州申昊科技股份有限公司，上市企业，光伏清扫机器人成本较同类降75%。支行重点维护企业，存款4000万元，代发攻坚中。</div></div>
+    <div class="case-detail-block"><div class="case-detail-label">需求背景</div><div class="case-detail-text">企业有智能巡检机器人及光伏清扫机器人销路提升需求。若能解决该需求，可实现与我行的全面合作。</div></div>
+    <div class="case-detail-block"><div class="case-detail-label">对接过程</div><div class="case-detail-text">"波波知了"AI拓客服务可实现系统撞库找到企业目标客户，相较传统线上撮合大幅提升成功率。</div></div>
+    <div class="case-detail-tip"><strong>💡 可复用经验</strong><br>技术型企业的销路对接，AI工具可以大幅提高效率。"波波知了"撞库匹配比人工海捞精准得多——善用行内科技工具。</div>
+  </div></div>
+</div>
+
+<div class="case-card" data-tags="扩宽销路">
+  <div class="case-header">
+    <div class="case-header-top"><span class="case-badge sales">扩宽销路</span><span class="case-branch">海创园支行 · 公司条线</span></div>
+    <div class="case-title">悬赏令调动全行，帮AI视频龙头拓头部平台</div>
+    <div class="case-teaser">微帧科技服务小红书/支付宝/央视等200+标杆，需拓网易/搜狐/拼多多。悬赏令全行动员，客户经理获企业点赞。</div>
+    <div class="case-meta"><span class="case-meta-tag">📢 悬赏令</span><span class="case-meta-tag">🎯 头部平台</span></div>
+  </div>
+  <div class="case-expand-hint"><span>轻触查看详情</span><svg width="12" height="12" viewBox="0 0 12 12"><path d="M3 4.5l3 3 3-3" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  <div class="case-detail"><div class="case-detail-inner">
+    <div class="case-detail-block"><div class="case-detail-label">客户情况</div><div class="case-detail-text">杭州微帧信息科技有限公司，头部AI视频技术服务商，已服务小红书、支付宝、央视、Meta、Snapchat等200+标杆企业。</div></div>
+    <div class="case-detail-block"><div class="case-detail-label">需求背景</div><div class="case-detail-text">技术实力过硬但国内市场仍有拓展空间，计划拓展网易新闻、搜狐新闻、拼多多、美图等头部平台。</div></div>
+    <div class="case-detail-block"><div class="case-detail-label">对接过程</div><div class="case-detail-text">分行发布悬赏令调动全行资源协助对接。虽仍在推进中，客户经理已获企业点赞和正向反馈。</div></div>
+    <div class="case-detail-tip"><strong>💡 可复用经验</strong><br>悬赏令是把"一户的需求"变成"全行的线索"。优质企业本身也是属地资源库的有效来源——在帮企业拓销路的过程中，反向把优质企业存入分行资源池。</div>
+  </div></div>
+</div>
+
+<!-- ===== 对接撮合 · 招商引资 ===== -->
+
+<div class="case-card" data-tags="招商引资">
+  <div class="case-header">
+    <div class="case-header-top"><span class="case-badge invest">招商引资</span><span class="case-branch">余杭支行 · 公司条线</span></div>
+    <div class="case-title">创新药企跨区招商：用心服务就是最好的获客</div>
+    <div class="case-teaser">创新药企业需对接绍兴滨海生物医药招商，总行协调绍兴支行对接招商小组。虽暂不投资，企业已认可服务、推动开户。</div>
+    <div class="case-meta"><span class="case-meta-tag">💊 创新药</span><span class="case-meta-tag">🔗 跨区招商</span></div>
+  </div>
+  <div class="case-expand-hint"><span>轻触查看详情</span><svg width="12" height="12" viewBox="0 0 12 12"><path d="M3 4.5l3 3 3-3" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  <div class="case-detail"><div class="case-detail-inner">
+    <div class="case-detail-block"><div class="case-detail-label">客户情况</div><div class="case-detail-text">杭州多域生物技术有限公司，2018年成立，注册资本1156万，致力于创新药研发。余杭支行公司条线营销中的新企业。</div></div>
+    <div class="case-detail-block"><div class="case-detail-label">需求背景</div><div class="case-detail-text">企业有融资需求，希望对接绍兴滨海生物医药招商工作人员。</div></div>
+    <div class="case-detail-block"><div class="case-detail-label">对接过程</div><div class="case-detail-text">总行协调绍兴支行对接招商小组主任，3月18日多域副总裁汇报企业商业计划。虽因研发初期暂不投资，但企业因我行用心帮助而对服务满意。</div></div>
+    <div class="case-detail-tip"><strong>💡 可复用经验</strong><br>撮合结果不是唯一评价标准。用心帮了、企业感受到了，即使这次没有直接成交，开户和存款的机会已经在路上了。真诚本身就是获客策略。</div>
+  </div></div>
+</div>
+
+<!-- ===== 对接撮合 · 不动产租售 ===== -->
+
+<div class="case-card" data-tags="不动产租售">
+  <div class="case-header">
+    <div class="case-header-top"><span class="case-badge realestate">不动产租售</span><span class="case-branch">拱墅支行 · 公司条线</span></div>
+    <div class="case-title">跨区不动产撮合："帮别人"就是"帮自己"</div>
+    <div class="case-teaser">拱墅支行联动区政府匹配兄弟支行场地需求。"看似帮别人，实则为自己积累场地资源+政府人脉+跨区协作经验。"</div>
+    <div class="case-meta"><span class="case-meta-tag">🏛️ 政府好评</span><span class="case-meta-tag">🏢 跨区协作</span></div>
+  </div>
+  <div class="case-expand-hint"><span>轻触查看详情</span><svg width="12" height="12" viewBox="0 0 12 12"><path d="M3 4.5l3 3 3-3" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  <div class="case-detail"><div class="case-detail-inner">
+    <div class="case-detail-block"><div class="case-detail-label">需求方</div><div class="case-detail-text">富阳支行客户JFC集团：急需拱墅区内500㎡+商业场地用于办学资质挂靠备案。<br>城西支行客户DC电器：需综合园区一楼100-200㎡场地用于外骨骼机器人展示体验。</div></div>
+    <div class="case-detail-block"><div class="case-detail-label">对接过程</div><div class="case-detail-text">拱墅支行将"关注区域内商业场地资源"作为常态化动作，第一时间接单并将需求信息与拱墅区相关街道匹配对接。已推荐符合条件的场地供客户选择，区政府及各街道给予高度评价。</div></div>
+    <div class="case-detail-tip"><strong>💡 可复用经验</strong><br>支行要积极接单——看似"帮别人"，实则为自己积累场地资源、政府人脉和跨区协作经验。建议各支行梳理辖内特色资源，形成属地资源库。</div>
+  </div></div>
+</div>
+
+<!-- ===== 对接撮合 · 行内互助 ===== -->
+
+<div class="case-card" data-tags="行内互助">
+  <div class="case-header">
+    <div class="case-header-top"><span class="case-badge internal">行内互助</span><span class="case-branch">高新支行 · 公司条线</span></div>
+    <div class="case-title">30分钟跨省"借人"：高紧急面签完美保障</div>
+    <div class="case-teaser">临下班急缺双人面签，发高紧急需求。上海分行30分钟确认同事支援，保障业务推进。高效响应让发单人更愿意分享故事。</div>
+    <div class="case-meta"><span class="case-meta-tag">⚡ 30分钟</span><span class="case-meta-tag">🌐 跨省</span></div>
+  </div>
+  <div class="case-expand-hint"><span>轻触查看详情</span><svg width="12" height="12" viewBox="0 0 12 12"><path d="M3 4.5l3 3 3-3" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  <div class="case-detail"><div class="case-detail-inner">
+    <div class="case-detail-block"><div class="case-detail-label">需求背景</div><div class="case-detail-text">周三下午临近下班点，原定前往上海出差的客户经理临时接到紧急工作无法成行。已与客户约好时间，急需1名具备对公业务资质的客户经理协助完成双人面签。</div></div>
+    <div class="case-detail-block"><div class="case-detail-label">对接过程</div><div class="case-detail-text">支行果断发起跨区域协同行内互助需求，标注"高紧急"。分行对接上海分行帮帮专岗，同步提供客户办公地址及就近网点清单。从需求发出到同事确认"我能来"，全程仅30分钟。</div></div>
+    <div class="case-detail-tip"><strong>💡 可复用经验</strong><br>高紧急需求的处理效率直接影响发单人对平台的信心。解决好了能让发单人感受更好，也更愿意把故事分享给身边同事。帮帮不仅是服务客户，也是服务同事。</div>
+  </div></div>
+</div>
+
+</div>
+
+<div class="empty-state" id="empty-state" style="display:none;">没有匹配的案例，换个筛选条件试试~</div>
+
+<div class="footer">
+  <div class="footer-divider"></div>
+  宁波银行 · 一键帮帮综合服务平台<br>
+  案例持续更新中 · 新案例请按模板提交
+</div>
+
+<script>
+(function(){
+  var tags=['all','演唱会门票','体育赛事','医疗','教育','便捷出行','对接供应商','扩宽销路','解决研发痛点','招商引资','不动产租售','行内互助','其他'];
+  var active='all';
+  var chips=document.querySelectorAll('.tag-chip');
+  var cards=document.querySelectorAll('.case-card');
+  var empty=document.getElementById('empty-state');
+  function norm(s){return s;}
+  chips.forEach(function(c){
+    c.addEventListener('click',function(e){
+      e.stopPropagation();
+      chips.forEach(function(x){x.classList.remove('active');});
+      c.classList.add('active');
+      active=c.getAttribute('data-tag');
+      var v=0;
+      cards.forEach(function(card){
+        var t=card.getAttribute('data-tags').split(',');
+        var show=active==='all'||t.indexOf(active)!==-1;
+        card.classList.toggle('hidden',!show);
+        if(show)v++;
+      });
+      empty.style.display=v===0?'block':'none';
+    });
+  });
+  cards.forEach(function(card){
+    var h=card.querySelector('.case-header');
+    h.addEventListener('click',function(){
+      var was=card.classList.contains('expanded');
+      cards.forEach(function(c){c.classList.remove('expanded');});
+      if(!was){card.classList.add('expanded');card.scrollIntoView({behavior:'smooth',block:'nearest'});}
+    });
+  });
+})();
+</script>
+</body>
+</html>
